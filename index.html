@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hazırız</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#ff8fb1;
+    font-family:'Playfair Display', serif;
+}
+
+/* YAZI */
+#text{
+    position:fixed;
+    top:42%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    color:white;
+    font-size:8vw;
+    text-align:center;
+    white-space:pre-line;
+    z-index:10;
+    width:90%;
+    transition:opacity 1s;
+}
+
+/* BUTON */
+#btn{
+    position:fixed;
+    left:50%;
+    bottom:-120px;
+    transform:translateX(-50%) scale(0.8);
+    font-size:18vw;
+    cursor:pointer;
+    opacity:0;
+    transition:all .8s cubic-bezier(.34,1.56,.64,1);
+    z-index:9999;
+    user-select:none;
+}
+
+#btn span{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:4vw;
+    font-weight:bold;
+    color:black;
+}
+
+.showBtn{
+    bottom:8vh !important;
+    opacity:1 !important;
+    transform:translateX(-50%) scale(1) !important;
+}
+
+/* KIRMIZI KALPLER */
+#heartLayer{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+}
+
+.redHeart{
+    position:absolute;
+    font-size:25vw;
+    color:red;
+}
+
+/* FOTO */
+#photo{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    opacity:0;
+    transition:1.5s;
+    z-index:5;
+}
+
+/* KARARMA */
+#fade{
+    position:fixed;
+    inset:0;
+    background:black;
+    opacity:0;
+    transition:12s linear;
+    z-index:50;
+}
+</style>
+</head>
+
+<body>
+
+<div id="heartLayer"></div>
+<div id="text"></div>
+
+<div id="btn">🤍<span id="btnLabel">bas</span></div>
+
+<img src="foto.jpg" id="photo">
+<div id="fade"></div>
+<audio id="music" src="muzik.mp3"></audio>
+
+<script>
+const text = document.getElementById("text");
+const btn = document.getElementById("btn");
+const btnLabel = document.getElementById("btnLabel");
+const heartLayer = document.getElementById("heartLayer");
+const photo = document.getElementById("photo");
+const fade = document.getElementById("fade");
+const music = document.getElementById("music");
+
+let stage = 0;
+
+/* Daktilo efekti */
+function typeWriter(el, str, speed, callback){
+    el.innerHTML="";
+    let i=0;
+    function write(){
+        if(i < str.length){
+            el.innerHTML += str[i];
+            i++;
+            setTimeout(write, speed);
+        } else if(callback){
+            callback();
+        }
+    }
+    write();
+}
+
+function showButton(label){
+    btnLabel.innerHTML = label;
+    btn.classList.add("showBtn");
+}
+
+function hideButton(){
+    btn.classList.remove("showBtn");
+}
+
+/* Başlangıç */
+typeWriter(text,"Hazırız.",120,()=>{
+    setTimeout(()=>{
+        showButton("bas");
+    },1000);
+});
+
+/* Buton Tıklama */
+btn.addEventListener("click",()=>{
+
+/* 1. AŞAMA */
+if(stage===0){
+
+    hideButton();
+    text.innerHTML="";
+    document.body.style.background="red";
+
+    for(let i=0;i<400;i++){
+        const h=document.createElement("div");
+        h.className="redHeart";
+        h.innerHTML="❤";
+        h.style.left=Math.random()*window.innerWidth+"px";
+        h.style.top=Math.random()*window.innerHeight+"px";
+        heartLayer.appendChild(h);
+    }
+
+    setTimeout(()=>{
+        typeWriter(text,"31/12/2025",100,()=>{
+            setTimeout(()=>{
+                typeWriter(text,"\nTanıdık geldi mi?",80,()=>{
+                    setTimeout(()=>{
+                        showButton("bas");
+                        stage=1;
+                    },800);
+                });
+            },2000);
+        });
+    },3000);
+}
+
+/* 2. AŞAMA */
+else if(stage===1){
+
+    hideButton();
+    text.innerHTML="";
+
+    typeWriter(text,
+    "Senin olduğun her gün bizim günümüz.\nSeni çok seviyorum fıstık tanem.",
+    70,
+    ()=>{
+        setTimeout(()=>{
+            photo.style.opacity=1;
+
+            setTimeout(()=>{
+                showButton("🎵");
+                stage=2;
+            },3000);
+
+        },800);
+    });
+}
+
+/* 3. AŞAMA */
+else if(stage===2){
+
+    hideButton();
+
+    /* Önce yazı kaybolsun */
+    text.style.opacity=0;
+
+    music.play();
+
+    /* 3 saniye sonra kararma başlasın */
+    setTimeout(()=>{
+        fade.style.opacity=1;
+    },3000);
+
+    music.onended=function(){
+        window.close();
+    };
+}
+
+});
+</script>
+
+</body>
+</html>
